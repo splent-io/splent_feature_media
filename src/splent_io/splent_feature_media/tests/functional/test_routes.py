@@ -19,10 +19,34 @@ def _seed_gallery(app, n_in=3, n_out=2):
 
     with app.app_context():
         for i in range(n_in):
-            db.session.add(MediaItem(filename=f"in-{i}.jpg", url=f"/static/uploads/in-{i}.jpg", mime_type="image/jpeg", title=f"Photo {i}", in_gallery=True))
+            db.session.add(
+                MediaItem(
+                    filename=f"in-{i}.jpg",
+                    url=f"/static/uploads/in-{i}.jpg",
+                    mime_type="image/jpeg",
+                    title=f"Photo {i}",
+                    in_gallery=True,
+                )
+            )
         for i in range(n_out):
-            db.session.add(MediaItem(filename=f"out-{i}.png", url=f"/static/uploads/out-{i}.png", mime_type="image/png", title=f"Logo {i}", in_gallery=False))
-        db.session.add(MediaItem(filename="doc.pdf", url="/static/uploads/doc.pdf", mime_type="application/pdf", title="Doc", in_gallery=True))
+            db.session.add(
+                MediaItem(
+                    filename=f"out-{i}.png",
+                    url=f"/static/uploads/out-{i}.png",
+                    mime_type="image/png",
+                    title=f"Logo {i}",
+                    in_gallery=False,
+                )
+            )
+        db.session.add(
+            MediaItem(
+                filename="doc.pdf",
+                url="/static/uploads/doc.pdf",
+                mime_type="application/pdf",
+                title="Doc",
+                in_gallery=True,
+            )
+        )
         db.session.commit()
 
 
@@ -36,7 +60,9 @@ def test_gallery_shows_only_items_flagged_for_it(test_client):
     assert "in-0.jpg" in html and "in-2.jpg" in html
     assert "out-0.png" not in html
     assert "doc.pdf" not in html
-    assert 'target="_blank"' not in html.split('class="site-nav"')[-1].split("</main>")[0]
+    assert (
+        'target="_blank"' not in html.split('class="site-nav"')[-1].split("</main>")[0]
+    )
 
 
 def test_gallery_pages_as_fragments_for_infinite_scroll(test_client):

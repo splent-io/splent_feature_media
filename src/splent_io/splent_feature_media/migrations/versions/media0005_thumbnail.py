@@ -17,7 +17,9 @@ depends_on = None
 
 
 def upgrade():
-    op.add_column("media_item", sa.Column("thumbnail", sa.String(length=512), nullable=True))
+    op.add_column(
+        "media_item", sa.Column("thumbnail", sa.String(length=512), nullable=True)
+    )
 
 
 def downgrade():

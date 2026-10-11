@@ -40,10 +40,13 @@ def inject_config(app):
             "MEDIA_HOME_COUNT": _int_env("MEDIA_HOME_COUNT", 0),
             # Public gallery behaviour; all admin-editable in the panel,
             # which wins over these environment values.
-            "MEDIA_GALLERY_VIEW": os.getenv("MEDIA_GALLERY_VIEW", "grid").strip() or "grid",
+            "MEDIA_GALLERY_VIEW": os.getenv("MEDIA_GALLERY_VIEW", "grid").strip()
+            or "grid",
             "MEDIA_GALLERY_PAGE_SIZE": _int_env("MEDIA_GALLERY_PAGE_SIZE", 48),
             "MEDIA_SLIDESHOW_SECONDS": _int_env("MEDIA_SLIDESHOW_SECONDS", 4),
-            "MEDIA_UPLOAD_IN_GALLERY": os.getenv("MEDIA_UPLOAD_IN_GALLERY", "").strip().lower()
+            "MEDIA_UPLOAD_IN_GALLERY": os.getenv("MEDIA_UPLOAD_IN_GALLERY", "")
+            .strip()
+            .lower()
             not in ("0", "false", "no"),
         }
     )

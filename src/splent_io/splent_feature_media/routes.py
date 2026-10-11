@@ -199,7 +199,9 @@ def admin_toggle_gallery(item_id):
         abort(404)
     media_service.set_in_gallery(item, not item.in_gallery)
     flash(
-        _("Shown in the public gallery.") if item.in_gallery else _("Hidden from the public gallery."),
+        _("Shown in the public gallery.")
+        if item.in_gallery
+        else _("Hidden from the public gallery."),
         "success",
     )
     return redirect(request.referrer or url_for("media.admin_index"))

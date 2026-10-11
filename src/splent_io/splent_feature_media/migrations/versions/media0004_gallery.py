@@ -24,7 +24,9 @@ def upgrade():
     )
     op.create_index("ix_media_item_in_gallery", "media_item", ["in_gallery"])
     op.execute("UPDATE media_item SET in_gallery = 0 WHERE source_url LIKE 'seed://%'")
-    op.execute("UPDATE media_item SET in_gallery = 0 WHERE mime_type NOT LIKE 'image/%'")
+    op.execute(
+        "UPDATE media_item SET in_gallery = 0 WHERE mime_type NOT LIKE 'image/%'"
+    )
 
 
 def downgrade():

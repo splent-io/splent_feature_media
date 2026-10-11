@@ -37,7 +37,10 @@ def init_feature(app):
                 "key": "gallery_view",
                 "type": "select",
                 "default": "grid",
-                "options": [("grid", "Grid (uniform tiles)"), ("mosaic", "Mosaic (natural proportions)")],
+                "options": [
+                    ("grid", "Grid (uniform tiles)"),
+                    ("mosaic", "Mosaic (natural proportions)"),
+                ],
                 "label": "Default gallery view",
                 "help": "How the gallery opens; visitors can switch and their choice is remembered in their browser.",
             },
@@ -77,8 +80,12 @@ def init_feature(app):
     # infinite scroll + slideshow driver (which talks to the theme lightbox).
     from splent_framework.assets.asset_registry import register_asset
 
-    register_asset("css", "media.assets", order=100, subfolder="css", filename="gallery.css")
-    register_asset("js", "media.assets", order=100, subfolder="js", filename="gallery.js")
+    register_asset(
+        "css", "media.assets", order=100, subfolder="css", filename="gallery.css"
+    )
+    register_asset(
+        "js", "media.assets", order=100, subfolder="js", filename="gallery.js"
+    )
 
 
 def inject_context_vars(app):

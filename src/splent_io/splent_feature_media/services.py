@@ -313,7 +313,9 @@ class MediaService(BaseService):
         db.session.commit()
         return item
 
-    def import_from_url(self, url: str, title: str = "", alt: str = "", in_gallery: bool = False):
+    def import_from_url(
+        self, url: str, title: str = "", alt: str = "", in_gallery: bool = False
+    ):
         """Download an external image into the media library and record it.
 
         Idempotent by ``source_url``: importing the same URL twice returns the
@@ -375,7 +377,9 @@ class MediaService(BaseService):
         db.session.commit()
         return item
 
-    def import_from_file(self, path, *, title="", alt="", source_key=None, in_gallery=False):
+    def import_from_file(
+        self, path, *, title="", alt="", source_key=None, in_gallery=False
+    ):
         """Copy a local file into the media library and record it.
 
         The seed-time sibling of ``import_from_url``: seeders bundle images
