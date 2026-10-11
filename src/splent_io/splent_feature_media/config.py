@@ -51,6 +51,36 @@ def inject_config(app):
         }
     )
 
+    # The framework caps request bodies at a size meant for forms, and a
+    # library takes files bigger than that (slides, recordings, scanned
+    # course material). Raise the cap to the media limit, never lower it.
+    # MAX_CONTENT_LENGTH in the deployment's .env still wins over both.
+    limit = _size_env("MEDIA_MAX_UPLOAD_SIZE", DEFAULT_MAX_UPLOAD_SIZE)
+    app.config["MEDIA_MAX_UPLOAD_SIZE"] = limit
+    current = app.config.get("MAX_CONTENT_LENGTH")
+    if current is not None and (limit is None or limit > current):
+        app.config["MAX_CONTENT_LENGTH"] = limit
+
+
+DEFAULT_MAX_UPLOAD_SIZE = 100 * 1024 * 1024
+
+_SIZE_UNITS = {"": 1, "B": 1, "K": 1024, "KB": 1024, "M": 1024**2, "MB": 1024**2}
+_SIZE_UNITS.update({"G": 1024**3, "GB": 1024**3})
+
+
+def _size_env(name, default):
+    """Bytes from 100M, 1G or 524288. 0 means no limit. A typo keeps the default."""
+    raw = os.getenv(name, "").strip().upper()
+    if not raw:
+        return default
+    digits = raw.rstrip("KMGB")
+    unit = raw[len(digits) :]
+    try:
+        size = int(digits) * _SIZE_UNITS[unit]
+    except (ValueError, KeyError):
+        return default
+    return size or None
+
 
 def _int_env(name, default):
     raw = os.getenv(name, "").strip()

@@ -81,6 +81,10 @@ MEDIA_GALLERY_VIEW = "grid"
 MEDIA_GALLERY_PAGE_SIZE = 48
 MEDIA_SLIDESHOW_SECONDS = 4
 MEDIA_UPLOAD_IN_GALLERY = true
+# Largest file the library accepts, as 100M, 1G or a number of bytes. 0
+# means no limit. It raises the framework's request cap, never lowers it,
+# and MAX_CONTENT_LENGTH in the deployment's .env still wins.
+MEDIA_MAX_UPLOAD_SIZE = "100M"
 # Where files that are not public live. Empty means the framework's default
 # under the product directory. In production this is the mount target of a
 # named volume, so it is set alongside that volume rather than here.
