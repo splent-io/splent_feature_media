@@ -3,13 +3,26 @@ Functional tests for splent_feature_media.
 
 Functional tests use Flask's test client to exercise full HTTP
 request/response cycles (GET, POST, redirects, rendered HTML).
+
+Each test of the gallery sets whether it is public (the public_gallery and
+private_gallery fixtures of conftest.py) instead of taking the product's
+MEDIA_PUBLIC_GALLERY, so it passes in a product that turns the gallery off.
 """
 
+import pytest
 
+
+@pytest.mark.usefixtures("public_gallery")
 def test_index_is_reachable(test_client):
-    """Verify the feature index route exists (200 if public, 302 if login required)."""
+    """Anyone reaches the gallery while it is public, signed in or not."""
     response = test_client.get("/media")
-    assert response.status_code in (200, 302)
+    assert response.status_code == 200
+
+
+@pytest.mark.usefixtures("private_gallery")
+def test_index_is_not_found_while_the_gallery_is_private(test_client):
+    """A private gallery answers 404, so visitors cannot tell it is there."""
+    assert test_client.get("/media").status_code == 404
 
 
 def _seed_gallery(app, n_in=3, n_out=2):
@@ -50,12 +63,12 @@ def _seed_gallery(app, n_in=3, n_out=2):
         db.session.commit()
 
 
+@pytest.mark.usefixtures("public_gallery")
 def test_gallery_shows_only_items_flagged_for_it(test_client):
     """Logos, posters and documents stay in the library but out of /media."""
     _seed_gallery(test_client.application)
     response = test_client.get("/media")
-    if response.status_code != 200:
-        return  # gallery disabled by the product under test
+    assert response.status_code == 200
     html = response.data.decode()
     assert "in-0.jpg" in html and "in-2.jpg" in html
     assert "out-0.png" not in html
@@ -65,12 +78,12 @@ def test_gallery_shows_only_items_flagged_for_it(test_client):
     )
 
 
+@pytest.mark.usefixtures("public_gallery")
 def test_gallery_pages_as_fragments_for_infinite_scroll(test_client):
     """/media/page/<n> returns bare items and says whether more follow."""
     _seed_gallery(test_client.application, n_in=60, n_out=0)
     first = test_client.get("/media")
-    if first.status_code != 200:
-        return
+    assert first.status_code == 200
     assert 'data-gallery-next="/media/page/2"' in first.data.decode()
     page2 = test_client.get("/media/page/2")
     assert page2.status_code == 200
@@ -78,3 +91,13 @@ def test_gallery_pages_as_fragments_for_infinite_scroll(test_client):
     assert "<html" not in body and 'class="gallery-grid__item"' in body
     assert page2.headers.get("X-Next-Page") == ""
     assert test_client.get("/media/page/9").status_code == 404
+
+
+@pytest.mark.usefixtures("private_gallery")
+def test_a_private_gallery_pages_nothing_either(test_client):
+    """The infinite scroll pages are the gallery too: a private one answers
+    404 to them as well, with photos flagged for it in the library."""
+    _seed_gallery(test_client.application, n_in=60, n_out=0)
+    assert test_client.get("/media").status_code == 404
+    assert test_client.get("/media/page/1").status_code == 404
+    assert test_client.get("/media/page/2").status_code == 404

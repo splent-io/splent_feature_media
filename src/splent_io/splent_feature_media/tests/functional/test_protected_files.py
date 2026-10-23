@@ -123,6 +123,7 @@ def test_public_file_redirects_to_static(test_client, test_app):
     assert response.headers["Location"].endswith(url)
 
 
+@pytest.mark.usefixtures("public_gallery")
 def test_gallery_lists_only_public_items(test_client, test_app):
     # Both are images because the gallery template only renders images; the
     # restricted one must not leak into the anonymous listing in any form,
@@ -194,15 +195,19 @@ def test_pickers_never_see_restricted_items(test_app):
         assert not any(name.startswith("solutions") for name in names)
 
 
+@pytest.mark.usefixtures("private_gallery")
 def test_gallery_can_be_disabled_per_product(test_client, test_app):
-    original = test_app.config.get("MEDIA_PUBLIC_GALLERY", True)
-    test_app.config["MEDIA_PUBLIC_GALLERY"] = False
-    try:
-        assert test_client.get("/media").status_code == 404
-    finally:
-        test_app.config["MEDIA_PUBLIC_GALLERY"] = original
+    _upload(
+        test_app,
+        "public",
+        filename="banner.png",
+        content_type="image/png",
+        body=b"\x89PNG fake",
+    )
+    assert test_client.get("/media").status_code == 404
 
 
+@pytest.mark.usefixtures("public_gallery")
 def test_gallery_panel_setting_wins_over_config(test_client, test_app):
     """A stored panel value beats the environment at request time.
 
@@ -217,12 +222,7 @@ def test_gallery_panel_setting_wins_over_config(test_client, test_app):
 
     from splent_framework.db import db
 
-    original = test_app.config.get("MEDIA_PUBLIC_GALLERY", True)
-    test_app.config["MEDIA_PUBLIC_GALLERY"] = True
-    try:
-        with test_app.app_context():
-            db.session.add(Setting(key="media_public_gallery", value="0"))
-            db.session.commit()
-        assert test_client.get("/media").status_code == 404
-    finally:
-        test_app.config["MEDIA_PUBLIC_GALLERY"] = original
+    with test_app.app_context():
+        db.session.add(Setting(key="media_public_gallery", value="0"))
+        db.session.commit()
+    assert test_client.get("/media").status_code == 404
