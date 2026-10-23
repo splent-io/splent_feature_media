@@ -86,6 +86,31 @@ def init_feature(app):
     register_asset(
         "js", "media.assets", order=100, subfolder="js", filename="gallery.js"
     )
+    _register_menu()
+
+
+def _register_menu():
+    """The library's entry in the Administration section.
+
+    No roles here: the entry takes the ones role_required gives the library
+    (routes.MEDIA_ADMIN_ROLES), so it shows to exactly the accounts the
+    library lets in. It is current on the list and on each file's page. The
+    layout.authenticated_sidebar hook in hooks.py draws the same entry for
+    the shells that still render slots; it stays for one minor, and a shell
+    draws one or the other, never both.
+    """
+    from flask_babel import lazy_gettext as _l
+    from splent_framework.nav.menu_registry import register_menu_item
+
+    register_menu_item(
+        "media_admin",
+        _l("Media"),
+        endpoint="media.admin_index",
+        icon="image",
+        section="admin",
+        order=60,
+        match="media.admin",
+    )
 
 
 def inject_context_vars(app):

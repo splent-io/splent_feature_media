@@ -13,8 +13,10 @@ license-files = ["COPYING", "COPYING.LESSER"]
 dependencies = [
     "Pillow>=10",
     # The protected serving route imports the framework's file access
-    # registry, so an older one breaks this feature at import time.
-    "splent_framework>=1.8.0",
+    # registry, so an older one breaks this feature at import time. The
+    # library's entry goes through the menu registry and its admin pages
+    # extend shell('app'), both in the framework since 1.20.0.
+    "splent_framework>=1.20.0",
 ]
 
 [tool.setuptools]
@@ -29,9 +31,10 @@ exclude = ["*.tests", "*.tests.*"]
 cli_version = "1.11.0"
 
 # ── Feature Contract (auto-generated) ────────────────────────────────────────
-# Do not edit manually — re-run `splent feature:contract --write` to refresh.
-# Preserved across refreshes: description, category, tags, env,
-# requires.features_manual (dependencies invisible to static analysis)
+# Run `splent feature:contract --write` to refresh it from the source.
+# A refresh keeps description, category, tags, env,
+# requires.features_manual (dependencies invisible to static analysis),
+# requires.features_optional (what the scan infers is added to it)
 # and provides.routes_manual (routes built from configuration at
 # registration time, which have no literal path to find in source).
 [tool.splent.contract]
@@ -55,12 +58,13 @@ hello = { usage = "", help = "Example command \u2014 replace with your own." }
 [tool.splent.contract.requires]
 features = ["auth"]
 features_manual = ["auth"]
+features_optional = ["public"]
 env_vars = ["MEDIA_GALLERY_VIEW", "MEDIA_NAV_LABEL", "MEDIA_PUBLIC_GALLERY", "MEDIA_UPLOAD_IN_GALLERY", "PROTECTED_FILES_ACCEL_PREFIX", "PROTECTED_UPLOADS_DIR"]
 signals  = []
 
 [tool.splent.contract.extensible]
 services  = ["MediaService"]
-templates = ["media/admin.html", "media/admin_detail.html", "media/gallery.html", "media/hooks/home_section.html", "media/index.html"]
+templates = ["media/admin.html", "media/admin_detail.html", "media/gallery.html", "media/hooks/home_section.html"]
 models    = ["MediaItem"]
 hooks     = ["home.section", "layout.authenticated_sidebar"]
 routes    = true

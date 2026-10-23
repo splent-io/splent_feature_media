@@ -1,4 +1,4 @@
-{% extends "base_template.html" %}
+{% extends shell('app') %}
 
 {% block title %}{{ item.title or item.filename }} — {{ _('Media') }}{% endblock %}
 
