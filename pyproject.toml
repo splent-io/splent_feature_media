@@ -72,7 +72,7 @@ routes    = true
 # ── Configuration ─────────────────────────────────────────────────────────
 [tool.splent.config]
 # Whether uploads are browsable by anyone or only by those who can edit.
-MEDIA_PUBLIC_GALLERY = ""
+MEDIA_PUBLIC_GALLERY = true
 # Main-nav label for the gallery page. Empty keeps it out of the nav.
 MEDIA_NAV_LABEL = ""
 # Latest public photos shown on the homepage. Zero shows none. Also
@@ -97,3 +97,23 @@ PROTECTED_UPLOADS_DIR = ""
 # streaming it through Python. Empty means stream it, which is correct
 # without a proxy in front.
 PROTECTED_FILES_ACCEL_PREFIX = ""
+
+# ── Parameters ────────────────────────────────────────────────────────────
+# The type and limits of each key above, which product:validate checks a
+# product's value against and the framework (1.22.0 and later) resolves at
+# boot: default < product < environment, a value of the wrong type stopping
+# the start instead of falling back to the default. An older framework
+# ignores it. runtime: the settings panel may change it, and wins over the
+# environment; deploy: the deployment's .env decides it; derivation: the
+# product decides it, and an environment that changes it is drift.
+[tool.splent.config_schema]
+MEDIA_PUBLIC_GALLERY = { type = "bool", bind = "runtime", label = "Public gallery", help = "The gallery page at /media, browsable by anyone. Off answers 404 so visitors cannot enumerate the library." }
+MEDIA_NAV_LABEL = { type = "text", bind = "derivation", help = "Main-nav label for the gallery page. Empty keeps it out of the nav." }
+MEDIA_HOME_COUNT = { type = "int", min = 0, bind = "runtime", label = "Photos on the homepage", help = "How many of the latest public photos the homepage shows. Zero hides the section." }
+MEDIA_GALLERY_VIEW = { type = "enum", choices = ["grid", "mosaic"], bind = "runtime", label = "Default gallery view" }
+MEDIA_GALLERY_PAGE_SIZE = { type = "int", min = 1, bind = "runtime", label = "Photos per scroll page" }
+MEDIA_SLIDESHOW_SECONDS = { type = "int", min = 1, bind = "runtime", label = "Slideshow interval (seconds)" }
+MEDIA_UPLOAD_IN_GALLERY = { type = "bool", bind = "runtime", label = "New uploads go to the gallery" }
+MEDIA_MAX_UPLOAD_SIZE = { type = "size", bind = "deploy", help = "Largest file the library accepts, as 100M, 1G or a number of bytes. 0 means no limit." }
+PROTECTED_UPLOADS_DIR = { type = "str", bind = "deploy", help = "Where files that are not public live. Empty means the framework's default." }
+PROTECTED_FILES_ACCEL_PREFIX = { type = "str", pattern = "/.+", bind = "deploy", help = "Internal nginx prefix for X-Accel-Redirect. Empty streams the file through Python." }

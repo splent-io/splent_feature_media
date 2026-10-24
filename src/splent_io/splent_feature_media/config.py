@@ -4,6 +4,11 @@ media feature configuration.
 Injects environment variables into Flask app.config.
 Add your feature's env vars here so the framework can track them.
 
+[tool.splent.config_schema] in pyproject.toml declares each one's type. A
+framework that reads it (1.22.0 and later) resolves them itself right after
+inject_config, so a value of the wrong type stops the start there instead
+of keeping the default below. An older one leaves them to this module.
+
 To regenerate from source code: splent feature:inject-config splent_feature_media
 """
 
