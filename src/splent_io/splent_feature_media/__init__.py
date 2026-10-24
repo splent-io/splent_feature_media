@@ -10,7 +10,11 @@ media_bp = create_blueprint(__name__)
 def init_feature(app):
     from splent_framework.settings.settings_schema import register_settings
 
+    from splent_io.splent_feature_media.config import raise_request_cap
+
     register_service(app, "MediaService", MediaService)
+    # Once MEDIA_MAX_UPLOAD_SIZE holds the value the product decided.
+    raise_request_cap(app)
     # Admin-configurable behaviour (framework renders the panel from this
     # schema). MEDIA_NAV_LABEL stays env-only: the nav registers at init
     # time, so a panel value would claim a change it cannot deliver until

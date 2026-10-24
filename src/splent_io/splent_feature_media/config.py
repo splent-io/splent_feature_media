@@ -56,12 +56,28 @@ def inject_config(app):
         }
     )
 
-    # The framework caps request bodies at a size meant for forms, and a
-    # library takes files bigger than that (slides, recordings, scanned
-    # course material). Raise the cap to the media limit, never lower it.
-    # MAX_CONTENT_LENGTH in the deployment's .env still wins over both.
-    limit = _size_env("MEDIA_MAX_UPLOAD_SIZE", DEFAULT_MAX_UPLOAD_SIZE)
-    app.config["MEDIA_MAX_UPLOAD_SIZE"] = limit
+    # The largest file the library accepts, in bytes. init_feature raises
+    # the request cap to it (raise_request_cap).
+    app.config["MEDIA_MAX_UPLOAD_SIZE"] = _size_env(
+        "MEDIA_MAX_UPLOAD_SIZE", DEFAULT_MAX_UPLOAD_SIZE
+    )
+
+
+def raise_request_cap(app):
+    """Raise the framework's request cap to MEDIA_MAX_UPLOAD_SIZE.
+
+    The framework caps request bodies at a size meant for forms, and a
+    library takes files bigger than that (slides, recordings, scanned
+    course material). The cap is raised to the media limit, never lowered,
+    and MAX_CONTENT_LENGTH in the deployment's .env still wins over both.
+
+    Called from init_feature, not inject_config. A framework that reads
+    [tool.splent.config_schema] resolves MEDIA_MAX_UPLOAD_SIZE right after
+    inject_config, and the product's value beats a docker/.env merged before
+    the product changed it. Raised from the environment, the cap could then
+    let through files far bigger than the limit the product set.
+    """
+    limit = app.config.get("MEDIA_MAX_UPLOAD_SIZE", DEFAULT_MAX_UPLOAD_SIZE)
     current = app.config.get("MAX_CONTENT_LENGTH")
     if current is not None and (limit is None or limit > current):
         app.config["MAX_CONTENT_LENGTH"] = limit
