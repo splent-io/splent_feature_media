@@ -52,8 +52,8 @@
   "consumes": {},
   "csp": {},
   "toolchain": {
-    "image": "splent-frontend:8a612c0b1551541b",
-    "context": "8a612c0b1551541b23b4ac43b5e44b7a78a4637781bbb6e853927020b2eeebd0",
+    "image": "splent-frontend:992b934de69bfb23",
+    "context": "992b934de69bfb23975584661d2af6f125c97ae54121be996ea10c2b56ac34df",
     "node": "24.22.1",
     "npm": "11.19.1",
     "webpack": "5.112.2"
