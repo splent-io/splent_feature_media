@@ -12,10 +12,6 @@ license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
     "Pillow>=10",
-    # The protected serving route imports the framework's file access
-    # registry, so an older one breaks this feature at import time. The
-    # library's entry goes through the menu registry and its admin pages
-    # extend shell('app'), both in the framework since 1.20.0.
     "splent_framework>=1.20.0",
 ]
 
@@ -30,13 +26,6 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.11.0"
 
-# ── Feature Contract (auto-generated) ────────────────────────────────────────
-# Run `splent feature:contract --write` to refresh it from the source.
-# A refresh keeps description, category, tags, env,
-# requires.features_manual (dependencies invisible to static analysis),
-# requires.features_optional (what the scan infers is added to it)
-# and provides.routes_manual (routes built from configuration at
-# registration time, which have no literal path to find in source).
 [tool.splent.contract]
 description = "Media library to upload and manage files (the WordPress Media Library analogue)"
 archetype = "full"
@@ -79,7 +68,6 @@ csp      = {}
 bundled  = { "cropperjs" = "1.6.2 MIT", "webpack" = "5.112.2 MIT" }
 manifest_sha256 = "6c042f1619cd6cfa91c53893cfc5aceb87d7e768dd2bacf80e0eb7a6793833f1"
 
-# ── Configuration ─────────────────────────────────────────────────────────
 [tool.splent.config]
 # Whether uploads are browsable by anyone or only by those who can edit.
 MEDIA_PUBLIC_GALLERY = true
@@ -108,14 +96,6 @@ PROTECTED_UPLOADS_DIR = ""
 # without a proxy in front.
 PROTECTED_FILES_ACCEL_PREFIX = ""
 
-# ── Parameters ────────────────────────────────────────────────────────────
-# The type and limits of each key above, which product:validate checks a
-# product's value against and the framework (1.22.0 and later) resolves at
-# boot: default < product < environment, a value of the wrong type stopping
-# the start instead of falling back to the default. An older framework
-# ignores it. runtime: the settings panel may change it, and wins over the
-# environment; deploy: the deployment's .env decides it; derivation: the
-# product decides it, and an environment that changes it is drift.
 [tool.splent.config_schema]
 MEDIA_PUBLIC_GALLERY = { type = "bool", bind = "runtime", label = "Public gallery", help = "The gallery page at /media, browsable by anyone. Off answers 404 so visitors cannot enumerate the library." }
 MEDIA_NAV_LABEL = { type = "text", bind = "derivation", help = "Main-nav label for the gallery page. Empty keeps it out of the nav." }
