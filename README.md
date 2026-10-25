@@ -17,6 +17,42 @@ reads from the environment, and its defaults, is `[tool.splent.config]`.
 splent feature:add splent_feature_media
 ```
 
+## Configuration
+
+Declared in `[tool.splent.config]`, with their types in
+`[tool.splent.config_schema]`. The `runtime` ones are also fields of the
+settings panel (`register_settings("media", "Media", ...)`), stored as
+`media_<field>` (`media_public_gallery` for `MEDIA_PUBLIC_GALLERY`), and the
+panel wins; `param('media', 'MEDIA_PUBLIC_GALLERY')` reads whichever is in
+force.
+
+| Key | Type | Bind | Default | What it does |
+|---|---|---|---|---|
+| `MEDIA_PUBLIC_GALLERY` | bool | runtime | `true` | The gallery page at `/media`, browsable by anyone. Off answers 404, so visitors cannot enumerate the library |
+| `MEDIA_NAV_LABEL` | text | derivation | empty | The main-nav label of the gallery. Empty keeps it out of the nav. Not in the panel: the nav entry is registered at start, so a panel value would change nothing until a restart |
+| `MEDIA_HOME_COUNT` | int, at least `0` | runtime | `0` | The latest public photos the home page shows, in its `home.section` slot (order 40). Zero hides the section |
+| `MEDIA_GALLERY_VIEW` | enum: `grid`, `mosaic` | runtime | `grid` | How the gallery opens. A visitor may switch, and the browser remembers it |
+| `MEDIA_GALLERY_PAGE_SIZE` | int, at least `1` | runtime | `48` | Photos loaded at once as the visitor scrolls |
+| `MEDIA_SLIDESHOW_SECONDS` | int, at least `1` | runtime | `4` | Seconds per photo in the slideshow |
+| `MEDIA_UPLOAD_IN_GALLERY` | bool | runtime | `true` | Whether the upload form ticks "show in the public gallery" |
+| `MEDIA_MAX_UPLOAD_SIZE` | size | deploy | `100M` | The largest file the library takes, as `100M`, `1G` or a number of bytes. `0` means no limit |
+| `PROTECTED_UPLOADS_DIR` | str | deploy | empty | Where files that are not public live. Empty is the framework's default; in production, the mount target of a named volume |
+| `PROTECTED_FILES_ACCEL_PREFIX` | str, `/.+` | deploy | empty | The internal nginx prefix a protected file is handed over with (`X-Accel-Redirect`). Empty streams it through Python, which is right without a proxy in front |
+
+A library takes files bigger than a form (slides, recordings, scanned
+course material), so media raises the framework's request cap,
+`MAX_CONTENT_LENGTH`, to `MEDIA_MAX_UPLOAD_SIZE`, and never lowers it. It
+does so in `init_feature`, from the resolved `app.config`, not in
+`inject_config` from the environment: the product's value beats a
+`docker/.env` merged before the product changed it, and a cap raised from
+the environment could let through files far bigger than the limit the
+product set.
+
+The gallery opens its photos in the theme's lightbox, and appends the next
+page as a slideshow reaches the end (`splent:lightbox:end`). A product
+without media can still show a few static images on its home with the
+theme's `SITE_GALLERY`.
+
 ## Frontend
 
 The library's image editor, on an image's detail page
