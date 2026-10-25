@@ -3,9 +3,9 @@
 {% block title %}{{ item.title or item.filename }} — {{ _('Media') }}{% endblock %}
 
 {% block head %}
-  {# Cropper.js styles, served LOCALLY as a media feature asset (never a CDN). #}
+  {# Cropper.js styles, which the bundle below ships (never a CDN). #}
   <link rel="stylesheet"
-        href="{{ url_for('media.assets', subfolder='css', filename='cropper.min.css') }}">
+        href="{{ url_for('media.assets', subfolder='dist', filename='cropper.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -49,7 +49,8 @@
                         </div>
                         <button type="button" class="btn btn-sm btn-primary"
                                 data-crop-save
-                                data-crop-url="{{ url_for('media.admin_crop', item_id=item.id) }}">{{ _('Save crop as new image') }}</button>
+                                data-crop-url="{{ url_for('media.admin_crop', item_id=item.id) }}"
+                                data-crop-error="{{ _('Could not save the cropped image.') }}">{{ _('Save crop as new image') }}</button>
                     </div>
                     <p class="form-text mb-0">{{ _('The original is preserved; the crop is saved as a new media item.') }}</p>
                 </div>
@@ -133,92 +134,8 @@
 
 {% block scripts %}
 {% if item.is_image %}
-  {# Cropper.js, served LOCALLY as a media feature asset (never a CDN). #}
-  <script src="{{ url_for('media.assets', subfolder='js', filename='cropper.min.js') }}"></script>
-  <script>
-    (function () {
-      var image = document.getElementById('media-detail-image');
-      if (!image || typeof Cropper === 'undefined') return;
-
-      var toggle = document.querySelector('[data-media-edit-toggle]');
-      var startBtn = document.querySelector('[data-edit-start]');
-      var cancelBtn = document.querySelector('[data-edit-cancel]');
-      var tools = document.querySelector('[data-edit-tools]');
-      var saveBtn = document.querySelector('[data-crop-save]');
-      var cropper = null;
-
-      function start() {
-        cropper = new Cropper(image, {
-          viewMode: 1,
-          autoCropArea: 0.8,
-          background: false,
-          responsive: true,
-        });
-        startBtn.classList.add('d-none');
-        cancelBtn.classList.remove('d-none');
-        tools.classList.remove('d-none');
-      }
-
-      function stop() {
-        if (cropper) { cropper.destroy(); cropper = null; }
-        startBtn.classList.remove('d-none');
-        cancelBtn.classList.add('d-none');
-        tools.classList.add('d-none');
-      }
-
-      startBtn.addEventListener('click', start);
-      cancelBtn.addEventListener('click', stop);
-
-      document.querySelectorAll('[data-crop-rotate]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          if (!cropper) return;
-          var deg = parseInt(btn.getAttribute('data-crop-rotate'), 10);
-          cropper.rotate(deg);
-        });
-      });
-
-      var resetBtn = document.querySelector('[data-crop-reset]');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', function () {
-          if (!cropper) return;
-          cropper.reset();
-        });
-      }
-
-      // Save: getCroppedCanvas() bakes in BOTH rotation and crop, so the canvas
-      // is the single source of truth. We export it to a Blob and POST it as
-      // multipart form-data; the backend just stores the already-finished image.
-      if (saveBtn) {
-        saveBtn.addEventListener('click', function () {
-          if (!cropper) return;
-          var canvas = cropper.getCroppedCanvas();
-          if (!canvas) return;
-
-          var mime = image.src && image.src.indexOf('.png') !== -1 ? 'image/png' : 'image/jpeg';
-          var url = saveBtn.getAttribute('data-crop-url');
-          saveBtn.disabled = true;
-
-          canvas.toBlob(function (blob) {
-            if (!blob) { saveBtn.disabled = false; return; }
-            var fd = new FormData();
-            fd.append('image', blob, 'crop');
-
-            fetch(url, { method: 'POST', body: fd, credentials: 'same-origin' })
-              .then(function (resp) {
-                if (resp.redirected) { window.location.href = resp.url; return; }
-                if (!resp.ok) throw new Error('Crop failed');
-                return resp.json().then(function (data) {
-                  window.location.href = data.url || url;
-                });
-              })
-              .catch(function () {
-                saveBtn.disabled = false;
-                window.alert('{{ _('Could not save the cropped image.') }}');
-              });
-          }, mime);
-        });
-      }
-    })();
-  </script>
+  {# The editor, assets/js/cropper.js with Cropper.js, built into the bundle
+     by the SPLENT toolchain (never a CDN). #}
+  <script src="{{ url_for('media.assets', subfolder='dist', filename='cropper.bundle.js') }}" nonce="{{ csp_nonce() }}"></script>
 {% endif %}
 {% endblock %}

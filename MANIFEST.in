@@ -5,10 +5,36 @@
 # assets/vendor. Shipping assets/dist alone put no stylesheet at all in the
 # built package, so every production image came up without its theme, its
 # skin and its editor, while development looked fine because that path
-# installs the checkout in place and reads the files off disk.
-recursive-include src/splent_io/splent_feature_media/assets *.css *.js *.map *.json
+# installs the checkout in place and reads the files off disk. A vendored
+# package's ES and CommonJS modules (.mjs, .cjs) are JavaScript as much as
+# its .js: antlr4 and mustache ship their builds that way.
+recursive-include src/splent_io/splent_feature_media/assets *.css *.js *.mjs *.cjs *.json
 recursive-include src/splent_io/splent_feature_media/assets *.svg *.png *.jpg *.jpeg *.gif *.webp *.ico
 recursive-include src/splent_io/splent_feature_media/assets *.woff *.woff2 *.ttf *.eot
+
+# The license of everything vendored: <lib>.LICENSE or <lib>.LICENSE.md next
+# to each library, and the LICENSE, license.md, NOTICE and notices.txt an npm
+# package or a runtime brings. None of them matches the patterns above, so a
+# package carried the code without the terms it comes under, and a feature
+# that listed them here lost the lines to feature:sync-template.
+recursive-include src/splent_io/splent_feature_media/assets/vendor LICENSE* *.LICENSE* NOTICE* notices.txt license.md
+recursive-include src/splent_io/splent_feature_media/assets/js LICENSE* *.LICENSE* NOTICE* notices.txt license.md
+
+# The licenses webpack takes out of a production bundle, into
+# <bundle>.LICENSE.txt beside it, which the bundle's first line points to.
+# feature:release builds the bundle that way and commits it with the tag.
+recursive-include src/splent_io/splent_feature_media/assets/dist *.LICENSE.txt
+
+# What the SPLENT toolchain wrote beside the bundle: assets/meta holds the
+# manifest, third_party.json (the licence texts of what the bundle ships)
+# and the SBOM, which the *.json above already takes. No .map: a production
+# build writes none, and the asset route serves none.
+#
+# The declaration the bundle was built from goes in the sdist only; the
+# wheel carries its projection in the contract. Files of the feature's own
+# that no pattern here takes go in [tool.setuptools.package-data] of
+# pyproject.toml, which feature:sync-template leaves alone.
+include frontend/package.json frontend/package-lock.json
 
 # Build inputs, never shipped.
 prune src/splent_io/splent_feature_media/assets/node_modules
@@ -16,9 +42,9 @@ prune src/splent_io/splent_feature_media/assets/node_modules
 # Jinja templates (feature views + hook fragments)
 recursive-include src/splent_io/splent_feature_media/templates *.html
 
+# Translations. The .mo is what gettext reads at runtime; the .po travels
+# with it so the next translator has something to edit.
+recursive-include src/splent_io/splent_feature_media/translations *.mo *.po *.pot
+
 # Alembic migration config and scripts
 recursive-include src/splent_io/splent_feature_media/migrations *.py *.ini *.mako
-
-# Translations. The .mo is what gettext reads at runtime; the .po
-# travels with it so the next translator has something to edit.
-recursive-include src/splent_io/splent_feature_media/translations *.mo *.po *.pot

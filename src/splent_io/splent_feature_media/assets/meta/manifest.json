@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "feature": "splent_feature_media",
+  "mode": "production",
+  "entries": {
+    "cropper": {
+      "type": "classic",
+      "js": [
+        "cropper.bundle.js"
+      ],
+      "css": [
+        "cropper.css"
+      ]
+    }
+  },
+  "files": {
+    "cropper.bundle.js": {
+      "size": 39915,
+      "sha256": "a66246a7668fff7d06ee3b6c85d033f209bc0a90b97179f16cf2e968cc775762",
+      "sha384": "qWJQO10slD5FciTvG+AKmUBzrFIRn80RUgdwfo41Cz5Xtd68V3IT/qH1BzXIDDUe"
+    },
+    "cropper.bundle.js.LICENSE.txt": {
+      "size": 187,
+      "sha256": "733710c55f64b42a79bdee296ae25fd6c791158f41a0da29e714adcd6eb1ed3d",
+      "sha384": "Z6mqXOg33+5THgwqjwZLVCwZi67TLbenLIZInU90Hbvn5sG0LZHN+wIZfDlw37eG"
+    },
+    "cropper.css": {
+      "size": 4977,
+      "sha256": "a04774eb54a8655aa65382e616b4f89f08da89da1b00be8c0919484cd4a6a647",
+      "sha384": "nK7y+8SCvXWDlbZUOmyur+K2n+OrerR5+cGr3IL8jBxQwcFP1LpqwChFjjepmpJX"
+    }
+  },
+  "bundled": [
+    {
+      "name": "cropperjs",
+      "version": "1.6.2",
+      "license": "MIT",
+      "origin": "feature"
+    },
+    {
+      "name": "webpack",
+      "version": "5.112.2",
+      "license": "MIT",
+      "origin": "toolchain"
+    }
+  ],
+  "peers": {},
+  "shell": {
+    "bootstrap-css": "^5.2.0"
+  },
+  "provides": {},
+  "consumes": {},
+  "csp": {},
+  "toolchain": {
+    "image": "splent-frontend:8a612c0b1551541b",
+    "context": "8a612c0b1551541b23b4ac43b5e44b7a78a4637781bbb6e853927020b2eeebd0",
+    "node": "24.22.1",
+    "npm": "11.19.1",
+    "webpack": "5.112.2"
+  },
+  "lock_sha256": "a00b576a60ff36d662aa704176dc63be9abc9faa3a9427ea500990bf6700a85e"
+}

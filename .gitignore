@@ -18,14 +18,14 @@ app.log.*
 # macOS system files
 .DS_Store
 
-# Build artifacts and distribution directories
-build/
-dist/
-
-# Webpack bundles and source maps
-*.bundle.js
-*.bundle.js.map
-*.map
+# Build artifacts: the package build's, at the root, and what the SPLENT
+# toolchain writes from frontend/: the bundle in assets/dist and the
+# manifest, licences and SBOM of what it shipped in assets/meta.
+# feature:release builds both and commits them with the tag.
+/build/
+/dist/
+src/*/*/assets/dist/
+src/*/*/assets/meta/
 
 # Coverage reports
 .coverage
@@ -43,7 +43,8 @@ uploads
 .version
 deployments.log
 
-# Node.js dependencies
+# Node.js dependencies: frontend/node_modules, installed from
+# frontend/package-lock.json, which is versioned
 node_modules/
 
 # Compiled translations are NOT ignored. gettext reads .mo and only .mo,
