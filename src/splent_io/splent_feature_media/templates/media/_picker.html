@@ -59,7 +59,7 @@
         <input type="radio" name="{{ field_name }}" value=""
                {{ 'checked' if (selected is none or (selected | string) == '') else '' }}>
         <span class="media-picker__none">
-          <i class="align-middle" data-feather="slash"></i>
+          {{ icon('slash', size=24, class_='align-middle') }}
           <span>{{ _('No image') }}</span>
         </span>
       </label>
@@ -98,7 +98,7 @@
 
 {# ── JS: client-side search/filter. Emitted once per page (guarded by id). ── #}
 {% macro _media_picker_script() %}
-  <script data-media-picker-js>
+  <script data-media-picker-js nonce="{{ csp_nonce() }}">
     (function () {
       if (window.__MEDIA_PICKER_JS__) return;
       window.__MEDIA_PICKER_JS__ = true;
