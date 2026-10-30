@@ -123,8 +123,7 @@
             </form>
         </div>
 
-        <form method="POST" action="{{ url_for('media.admin_delete', item_id=item.id) }}"
-              onsubmit="return confirm('{{ _('Delete this file permanently?') }}')">
+        <form data-confirm-tone="danger" data-confirm="{{ _('Delete this file permanently?') }}" method="POST" action="{{ url_for('media.admin_delete', item_id=item.id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-outline-danger w-100" type="submit">{{ _('Delete media') }}</button>
         </form>
