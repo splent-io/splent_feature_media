@@ -1,8 +1,8 @@
+import logging
 import mimetypes
 import os
 import shutil
 from datetime import datetime
-
 
 from splent_framework.storage import feature_storage
 from werkzeug.utils import secure_filename
@@ -11,6 +11,8 @@ from splent_io.splent_feature_media.models import MediaItem
 from splent_io.splent_feature_media.repositories import MediaRepository
 from splent_framework.db import db
 from splent_framework.services.BaseService import BaseService
+
+logger = logging.getLogger(__name__)
 
 
 def public_dir() -> str:
@@ -341,18 +343,31 @@ class MediaService(BaseService):
         if existing:
             return existing
 
-        import requests
         from urllib.parse import urlparse
 
+        from flask import current_app
+        from splent_framework.fetch import FetchError, fetch
+
+        # The URL comes from an imported page or an editor: read through the
+        # safe fetch, so it never reaches the server's own network, and no
+        # larger than an upload may be.
         try:
-            resp = requests.get(url, timeout=25)
-            resp.raise_for_status()
-        except Exception:
+            body = fetch(
+                url,
+                allowed_hosts=None,
+                max_bytes=current_app.config.get("MEDIA_MAX_UPLOAD_SIZE")
+                or 20 * 1024 * 1024,
+                timeout=25,
+                user_agent="splent_feature_media import",
+                max_redirects=3,
+            )
+        except FetchError as error:
+            logger.info("Media import of %s refused: %s", url, error)
             return None
 
         name = os.path.basename(urlparse(url).path) or "image"
         filename = secure_filename(name)
-        content_type = (resp.headers.get("Content-Type") or "").split(";")[0].strip()
+        content_type = body.content_type
         if not os.path.splitext(filename)[1]:
             ext = {
                 "image/jpeg": ".jpg",
@@ -369,7 +384,7 @@ class MediaService(BaseService):
 
         path = os.path.join(upload_dir, candidate)
         with open(path, "wb") as f:
-            f.write(resp.content)
+            f.write(body)
 
         item = MediaItem(
             filename=candidate,
@@ -378,7 +393,7 @@ class MediaService(BaseService):
             alt=alt,
             title=title or base,
             mime_type=content_type or "image/jpeg",
-            size=len(resp.content),
+            size=len(body),
             uploaded_at=datetime.utcnow(),
             in_gallery=bool(in_gallery),
         )

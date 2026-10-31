@@ -113,7 +113,7 @@ def _register_menu():
     """The library's entry in the Administration section.
 
     No roles here: the entry takes the ones role_required gives the library
-    (routes.MEDIA_ADMIN_ROLES), so it shows to exactly the accounts the
+    (splent_framework.roles.PANEL_ROLES), so it shows to exactly the accounts the
     library lets in. It is current on the list and on each file's page. The
     layout.authenticated_sidebar hook in hooks.py draws the same entry for
     the shells that still render slots; it stays for one minor, and a shell

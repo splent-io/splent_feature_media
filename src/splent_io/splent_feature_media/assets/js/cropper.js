@@ -78,7 +78,9 @@ import "cropperjs/dist/cropper.css";
                 var fd = new FormData();
                 fd.append("image", blob, "crop");
 
-                fetch(url, { method: "POST", body: fd, credentials: "same-origin" })
+                // SPLENT.fetch sends the page's CSRF token, which the
+                // multipart body alone did not carry.
+                window.SPLENT.fetch(url, { method: "POST", body: fd })
                     .then(function (resp) {
                         if (resp.redirected) {
                             window.location.href = resp.url;

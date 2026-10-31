@@ -13,6 +13,7 @@ from flask_login import current_user
 
 from splent_io.splent_feature_media import media_bp
 from splent_framework.decorators.decorators import role_required
+from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.file_access import (
     resolve_file_access,
     send_protected_file,
@@ -21,11 +22,6 @@ from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
 
 media_service = service_proxy("MediaService")
-
-# The library holds restricted material, so managing it is a privileged job.
-# The auth migration backfills pre-existing accounts to admin, so products
-# that upgrade keep exactly the access they had.
-MEDIA_ADMIN_ROLES = ("admin", "staff")
 
 
 # ── Public gallery (themed) ──────────────────────────────────────────────
@@ -134,7 +130,7 @@ def serve_file(item_id):
 
 # ── Admin media library (back-office) ────────────────────────────────────
 @media_bp.route("/admin/media", methods=["GET"])
-@role_required(*MEDIA_ADMIN_ROLES)
+@role_required(*PANEL_ROLES)
 def admin_index():
     # The back-office manages protected material too, which is why it is
     # role-gated and why it is the one listing that shows restricted items.
@@ -146,7 +142,7 @@ def admin_index():
 
 
 @media_bp.route("/admin/media/upload", methods=["POST"])
-@role_required(*MEDIA_ADMIN_ROLES)
+@role_required(*PANEL_ROLES)
 def admin_upload():
     file = request.files.get("file")
     if file and file.filename:
@@ -163,7 +159,7 @@ def admin_upload():
 
 
 @media_bp.route("/admin/media/<int:item_id>", methods=["GET", "POST"])
-@role_required(*MEDIA_ADMIN_ROLES)
+@role_required(*PANEL_ROLES)
 def admin_detail(item_id):
     item = media_service.get(item_id)
     if item is None:
@@ -184,7 +180,7 @@ def admin_detail(item_id):
 
 
 @media_bp.route("/admin/media/<int:item_id>/crop", methods=["POST"])
-@role_required(*MEDIA_ADMIN_ROLES)
+@role_required(*PANEL_ROLES)
 def admin_crop(item_id):
     item = media_service.get(item_id)
     if item is None:
@@ -206,7 +202,7 @@ def admin_crop(item_id):
 
 
 @media_bp.route("/admin/media/<int:item_id>/gallery", methods=["POST"])
-@role_required(*MEDIA_ADMIN_ROLES)
+@role_required(*PANEL_ROLES)
 def admin_toggle_gallery(item_id):
     """Put one item in the public gallery or take it out (list-view switch)."""
     item = media_service.get(item_id)
@@ -223,7 +219,7 @@ def admin_toggle_gallery(item_id):
 
 
 @media_bp.route("/admin/media/<int:item_id>/delete", methods=["POST"])
-@role_required(*MEDIA_ADMIN_ROLES)
+@role_required(*PANEL_ROLES)
 def admin_delete(item_id):
     media_service.delete_item(item_id)
     flash(_("Media deleted."), "success")

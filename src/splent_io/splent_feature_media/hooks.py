@@ -15,7 +15,7 @@ from splent_framework.decorators.decorators import has_role
 from splent_framework.hooks.template_hooks import register_template_hook
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
-from splent_io.splent_feature_media.routes import MEDIA_ADMIN_ROLES
+from splent_framework.roles import PANEL_ROLES
 
 
 def media_admin_link():
@@ -25,7 +25,7 @@ def media_admin_link():
     it met a 403. It asks role_required's own question now, policies
     included, so the link and the gate cannot disagree.
     """
-    if not has_role(*MEDIA_ADMIN_ROLES, endpoint="media.admin_index"):
+    if not has_role(*PANEL_ROLES, endpoint="media.admin_index"):
         return ""
     return (
         '<li class="sidebar-item">'
