@@ -1,3 +1,4 @@
+import os
 from splent_framework.blueprints.base_blueprint import create_blueprint
 from splent_framework.nav.nav_registry import register_nav_item
 from splent_framework.services.service_locator import register_service
@@ -13,6 +14,21 @@ def init_feature(app):
     from splent_io.splent_feature_media.config import raise_request_cap
 
     register_service(app, "MediaService", MediaService)
+    # The files media kept in the product's shared folders before the
+    # storage: static/uploads becomes its public folder, the loose files of
+    # the protected uploads its private one (the subfolders there are other
+    # features'). `splent storage:migrate` moves them at start, once.
+    from splent_framework.storage import register_storage_move
+
+    from splent_io.splent_feature_media.services import legacy_folders
+
+    uploads, protected = legacy_folders(app)
+    register_storage_move("media", uploads, public=True)
+    register_storage_move(
+        "media",
+        protected,
+        only=lambda name: os.path.isfile(os.path.join(protected, name)),
+    )
     # Once MEDIA_MAX_UPLOAD_SIZE holds the value the product decided.
     raise_request_cap(app)
     # Admin-configurable behaviour (framework renders the panel from this

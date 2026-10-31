@@ -91,6 +91,21 @@ def gallery_page(page):
 
 
 # ── Protected file serving ───────────────────────────────────────────────
+@media_bp.route("/static/uploads/<path:filename>", methods=["GET"])
+def legacy_upload(filename):
+    """A public file at the address it always had, /static/uploads/<name>,
+    which media items, and the pages that copied their address, hold. The
+    file lives in media's public folder of the storage now; this rule is
+    more specific than the product's /static/<path> and answers first."""
+    from flask import send_from_directory
+
+    from splent_io.splent_feature_media.services import public_dir
+
+    response = send_from_directory(public_dir(), filename, max_age=3600)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 @media_bp.route("/media/file/<int:item_id>", methods=["GET"])
 def serve_file(item_id):
     """Serve a media file with access control.

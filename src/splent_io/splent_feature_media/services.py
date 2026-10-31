@@ -3,13 +3,30 @@ import os
 import shutil
 from datetime import datetime
 
-from flask import current_app
+
+from splent_framework.storage import feature_storage
 from werkzeug.utils import secure_filename
 
 from splent_io.splent_feature_media.models import MediaItem
 from splent_io.splent_feature_media.repositories import MediaRepository
 from splent_framework.db import db
 from splent_framework.services.BaseService import BaseService
+
+
+def public_dir() -> str:
+    """Where the public files are: media's public folder of the storage,
+    served at /static/uploads/ as they always were (routes.legacy_upload)."""
+    return feature_storage(__name__).public_dir
+
+
+def legacy_folders(app) -> tuple[str, str]:
+    """The shared folders media kept its files in before the storage: the
+    product's static/uploads (public) and the protected uploads, whose
+    loose files were media's restricted ones."""
+    protected = app.config.get("PROTECTED_UPLOADS_DIR") or os.path.join(
+        app.instance_path, "protected_uploads"
+    )
+    return os.path.join(app.static_folder or "", "uploads"), protected
 
 
 class MediaService(BaseService):
@@ -78,7 +95,7 @@ class MediaService(BaseService):
     def _dir_for(self, access: str) -> str:
         if access == "restricted":
             return self._protected_dir()
-        return os.path.join(current_app.static_folder, "uploads")
+        return public_dir()
 
     def _ensure_dir_for(self, access: str) -> str:
         if access == "restricted":
@@ -95,14 +112,10 @@ class MediaService(BaseService):
         download into a 404 that reads as "the access control is working".
         Writers call _ensure_protected_dir instead.
         """
-        return current_app.config.get("PROTECTED_UPLOADS_DIR") or os.path.join(
-            current_app.instance_path, "protected_uploads"
-        )
+        return feature_storage(__name__).private_dir
 
     def _ensure_protected_dir(self) -> str:
-        d = self._protected_dir()
-        os.makedirs(d, exist_ok=True)
-        return d
+        return feature_storage(__name__).ensure()
 
     def dimensions(self, item):
         """Return (width, height) in pixels for an image item, else None.
@@ -204,9 +217,7 @@ class MediaService(BaseService):
         return new_item
 
     def _upload_dir(self) -> str:
-        d = os.path.join(current_app.static_folder, "uploads")
-        os.makedirs(d, exist_ok=True)
-        return d
+        return feature_storage(__name__).ensure(public=True)
 
     THUMB_MAX = 600  # longest side of a gallery thumbnail, px
 
@@ -216,8 +227,8 @@ class MediaService(BaseService):
         return d
 
     def make_thumbnail(self, filename: str) -> str:
-        """Create a web-sized thumbnail for a PUBLIC image already in
-        static/uploads/, returning its filename under uploads/thumbs/ (or ""
+        """Create a web-sized thumbnail for a PUBLIC image already in the
+        public folder, returning its filename under thumbs/ (or ""
         if it is not an image or cannot be read). Idempotent by name."""
         src = os.path.join(self._upload_dir(), filename)
         if not os.path.isfile(src):

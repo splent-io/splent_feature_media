@@ -14,7 +14,7 @@ import os
 import pytest
 
 from splent_io.splent_feature_media.models import MediaItem
-from splent_io.splent_feature_media.services import MediaService
+from splent_io.splent_feature_media.services import MediaService, public_dir
 
 
 @pytest.fixture
@@ -39,7 +39,9 @@ def test_fresh_import_creates_file_and_row(test_client, test_app, source_image):
         assert item.mime_type == "image/png"
         assert item.size == os.path.getsize(source_image)
         assert item.title == "team photo"
-        dest = os.path.join(test_app.static_folder, "uploads", item.filename)
+        # In media's public folder of the storage, served at the address the
+        # item holds.
+        dest = os.path.join(public_dir(), item.filename)
         assert os.path.isfile(dest)
 
 
@@ -51,7 +53,7 @@ def test_repeated_import_returns_existing_row_and_file(
         first = service.import_from_file(
             source_image, source_key="seed://tests/idempotent.png"
         )
-        uploads = os.path.join(test_app.static_folder, "uploads")
+        uploads = public_dir()
         files_after_first = set(os.listdir(uploads))
 
         again = service.import_from_file(
@@ -76,3 +78,42 @@ def test_missing_source_path_raises(test_client, test_app):
     with test_app.app_context():
         with pytest.raises(FileNotFoundError):
             MediaService().import_from_file("/nowhere/missing.png")
+
+
+def test_a_public_file_answers_at_its_address_of_always(
+    test_client, test_app, source_image
+):
+    """The file lives in media's public folder of the storage, and the
+    address the item holds, /static/uploads/<name>, still serves it."""
+    with test_app.app_context():
+        item = MediaService().import_from_file(
+            source_image, source_key="seed://tests/served.png"
+        )
+        address = item.url
+
+    served = test_client.get(address)
+
+    assert served.status_code == 200
+    assert served.headers["Content-Type"] == "image/png"
+
+
+def test_the_files_of_the_shared_folders_move_into_medias_storage(test_app, tmp_path):
+    """static/uploads was media's public folder and the loose files of the
+    protected uploads its private ones; another feature's subfolder there
+    stays where it is."""
+    from splent_framework.storage import migrate_storage, registered_moves
+
+    sources = [
+        move["source"] for move in registered_moves() if move["feature"] == "media"
+    ]
+    uploads, protected = sources
+    os.makedirs(protected, exist_ok=True)
+    os.makedirs(os.path.join(protected, "careers"), exist_ok=True)
+    with open(os.path.join(protected, "restricted-moved.pdf"), "w") as handle:
+        handle.write("pdf")
+
+    migrate_storage(test_app)
+
+    with test_app.app_context():
+        assert os.path.isfile(MediaService().protected_dir() + "/restricted-moved.pdf")
+    assert os.path.isdir(os.path.join(protected, "careers"))
