@@ -85,7 +85,7 @@
                     <dd class="col-7">{{ '%.1f'|format((item.size or 0) / 1024) }} KB</dd>
 
                     <dt class="col-5 text-muted">{{ _('Uploaded') }}</dt>
-                    <dd class="col-7">{{ item.uploaded_at.strftime('%Y-%m-%d %H:%M') if item.uploaded_at else '—' }}</dd>
+                    <dd class="col-7">{{ item.uploaded_at | time_tag(with_time=True) }}</dd>
 
                     {% if item.source_url %}
                     <dt class="col-5 text-muted">{{ _('Source') }}</dt>
