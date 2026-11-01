@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_media"
-version = "0.12.0"
+version = "0.13.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -31,7 +31,7 @@ description = "Media library to upload and manage files (the WordPress Media Lib
 archetype = "full"
 
 [tool.splent.contract.provides]
-routes     = ["/admin/media", "/admin/media/<int:item_id>", "/admin/media/<int:item_id>/crop", "/admin/media/<int:item_id>/delete", "/admin/media/<int:item_id>/gallery", "/admin/media/upload", "/media", "/media/file/<int:item_id>", "/media/page/<int:page>"]
+routes     = ["/admin/media", "/admin/media/<int:item_id>", "/admin/media/<int:item_id>/crop", "/admin/media/<int:item_id>/delete", "/admin/media/<int:item_id>/gallery", "/admin/media/upload", "/media", "/media/file/<int:item_id>", "/media/page/<int:page>", "/static/uploads/<path:filename>"]
 blueprints = ["media_bp"]
 models     = ["MediaItem"]
 commands   = ["hello"]
@@ -48,7 +48,7 @@ hello = { usage = "", help = "Example command \u2014 replace with your own." }
 features = ["auth"]
 features_manual = ["auth"]
 features_optional = ["public"]
-env_vars = ["MEDIA_GALLERY_VIEW", "MEDIA_NAV_LABEL", "MEDIA_PUBLIC_GALLERY", "MEDIA_UPLOAD_IN_GALLERY", "PROTECTED_FILES_ACCEL_PREFIX", "PROTECTED_UPLOADS_DIR"]
+env_vars = ["MEDIA_GALLERY_PAGE_SIZE", "MEDIA_GALLERY_VIEW", "MEDIA_HOME_COUNT", "MEDIA_MAX_UPLOAD_SIZE", "MEDIA_NAV_LABEL", "MEDIA_PUBLIC_GALLERY", "MEDIA_SLIDESHOW_SECONDS", "MEDIA_UPLOAD_IN_GALLERY", "PROTECTED_FILES_ACCEL_PREFIX", "PROTECTED_UPLOADS_DIR"]
 signals  = []
 
 [tool.splent.contract.extensible]
@@ -66,7 +66,7 @@ provides = {}
 consumes = {}
 csp      = {}
 bundled  = { "cropperjs" = "1.6.2 MIT", "webpack" = "5.112.2 MIT" }
-manifest_sha256 = "6c042f1619cd6cfa91c53893cfc5aceb87d7e768dd2bacf80e0eb7a6793833f1"
+manifest_sha256 = "8fdb0d68f5105ef19c1c70d8ab5b116a2fad77e24eb095f1ada1d7df1d40e323"
 
 [tool.splent.config]
 # Whether uploads are browsable by anyone or only by those who can edit.

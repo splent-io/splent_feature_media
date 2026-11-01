@@ -15,9 +15,9 @@
   },
   "files": {
     "cropper.bundle.js": {
-      "size": 39915,
-      "sha256": "a66246a7668fff7d06ee3b6c85d033f209bc0a90b97179f16cf2e968cc775762",
-      "sha384": "qWJQO10slD5FciTvG+AKmUBzrFIRn80RUgdwfo41Cz5Xtd68V3IT/qH1BzXIDDUe"
+      "size": 39903,
+      "sha256": "4513382061d6af220234c480e17156ba977657b5f1a580fdfdb4db274b8f4dd8",
+      "sha384": "PRYFxzNC/dyk8EY6AD8mE8WygpLPkAozkDgJ06FkWONijLZ1XH6TKVSCyxu4PCWZ"
     },
     "cropper.bundle.js.LICENSE.txt": {
       "size": 187,
@@ -51,9 +51,10 @@
   "provides": {},
   "consumes": {},
   "csp": {},
+  "globals": {},
   "toolchain": {
-    "image": "splent-frontend:992b934de69bfb23",
-    "context": "992b934de69bfb23975584661d2af6f125c97ae54121be996ea10c2b56ac34df",
+    "image": "splent-frontend:2512a81640b5a8ea",
+    "context": "2512a81640b5a8ea1c02ca5c7235e885155c374d80ab86a3b338b6f268a9bf8b",
     "node": "24.22.1",
     "npm": "11.19.1",
     "webpack": "5.112.2"
