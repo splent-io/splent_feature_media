@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_media"
-version = "0.13.0"
+version = "0.13.1"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -66,7 +66,7 @@ provides = {}
 consumes = {}
 csp      = {}
 bundled  = { "cropperjs" = "1.6.2 MIT", "webpack" = "5.112.2 MIT" }
-manifest_sha256 = "8fdb0d68f5105ef19c1c70d8ab5b116a2fad77e24eb095f1ada1d7df1d40e323"
+manifest_sha256 = "ff3564c141d69fa2b49d9a19ded4489a50645bd0ebe1a54fb1460b3087a48a0d"
 
 [tool.splent.config]
 # Whether uploads are browsable by anyone or only by those who can edit.

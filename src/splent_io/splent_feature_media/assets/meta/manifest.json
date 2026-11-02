@@ -53,8 +53,8 @@
   "csp": {},
   "globals": {},
   "toolchain": {
-    "image": "splent-frontend:2512a81640b5a8ea",
-    "context": "2512a81640b5a8ea1c02ca5c7235e885155c374d80ab86a3b338b6f268a9bf8b",
+    "image": "splent-frontend:dc5554335fc98f4f",
+    "context": "dc5554335fc98f4fa9cb2bb032e66b3f2d88e790bf12cf326e36154bce15bc1d",
     "node": "24.22.1",
     "npm": "11.19.1",
     "webpack": "5.112.2"
