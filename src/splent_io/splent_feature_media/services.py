@@ -48,7 +48,7 @@ class MediaService(BaseService):
 
     def gallery_page(self, page: int = 1, per_page: int = 48):
         """One page of the public gallery plus whether more follow."""
-        items = self.repository.list_gallery(page, per_page + 1)
+        items = self.repository.list_gallery(page, per_page, extra=1)
         has_more = len(items) > per_page
         return items[:per_page], has_more
 

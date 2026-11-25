@@ -29,14 +29,10 @@ def _gallery_cfg():
     """The gallery's admin-editable behaviour (panel, then env, then
     defaults), sanitised so a stray value never breaks the page."""
     cfg = get_config("media")
-    try:
-        page_size = int(cfg.get("gallery_page_size", 48) or 48)
-    except (TypeError, ValueError):
-        page_size = 48
-    try:
-        seconds = int(cfg.get("slideshow_seconds", 4) or 4)
-    except (TypeError, ValueError):
-        seconds = 4
+    # get_config answers ints for these (a value that is not one falls back
+    # to the declared default there); zero or none means the default here.
+    page_size = cfg.get("gallery_page_size") or 48
+    seconds = cfg.get("slideshow_seconds") or 4
     view = cfg.get("gallery_view", "grid")
     return {
         "public": bool(cfg.get("public_gallery", True)),

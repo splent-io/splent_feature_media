@@ -34,15 +34,12 @@ archetype = "full"
 routes     = ["/admin/media", "/admin/media/<int:item_id>", "/admin/media/<int:item_id>/crop", "/admin/media/<int:item_id>/delete", "/admin/media/<int:item_id>/gallery", "/admin/media/upload", "/media", "/media/file/<int:item_id>", "/media/page/<int:page>", "/static/uploads/<path:filename>"]
 blueprints = ["media_bp"]
 models     = ["MediaItem"]
-commands   = ["hello"]
+commands   = []
 hooks      = ["home.section", "layout.authenticated_sidebar"]
 services   = ["MediaService"]
 signals    = []
 translations = ["en", "es"]
 docker     = []
-
-[tool.splent.contract.provides.commands_help]
-hello = { usage = "", help = "Example command \u2014 replace with your own." }
 
 [tool.splent.contract.requires]
 features = ["auth"]

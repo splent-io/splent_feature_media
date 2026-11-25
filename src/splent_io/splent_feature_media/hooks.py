@@ -45,10 +45,8 @@ def media_home_section():
     if request.endpoint != "public.index":
         return ""
     cfg = get_config("media")
-    try:
-        limit = int(cfg.get("home_count", 0) or 0)
-    except (TypeError, ValueError):
-        limit = 0
+    # An int from get_config, which falls back to the default on a bad value.
+    limit = cfg.get("home_count") or 0
     if limit <= 0:
         return ""
     try:

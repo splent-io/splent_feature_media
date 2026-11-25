@@ -37,10 +37,20 @@ class MediaRepository(BaseRepository):
         """The latest gallery images, at most ``limit``."""
         return self._gallery_query().limit(limit).all()
 
-    def list_gallery(self, page: int, per_page: int) -> list[MediaItem]:
-        """One page of the gallery (1-based)."""
+    def list_gallery(self, page: int, per_page: int, extra: int = 0) -> list[MediaItem]:
+        """One page of the gallery (1-based), and ``extra`` items past it.
+
+        The page starts at ``(page - 1) * per_page`` whatever ``extra`` is:
+        asked for one more to tell whether another page follows, it used to
+        count that one into the offset, so every page after the first began
+        one photo late and that photo was never shown."""
         page = max(1, page)
-        return self._gallery_query().offset((page - 1) * per_page).limit(per_page).all()
+        return (
+            self._gallery_query()
+            .offset((page - 1) * per_page)
+            .limit(per_page + extra)
+            .all()
+        )
 
     def count_gallery(self) -> int:
         return self._gallery_query().count()
