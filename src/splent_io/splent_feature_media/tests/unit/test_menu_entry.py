@@ -16,6 +16,7 @@ from flask_babel import Babel
 from flask_login import LoginManager, login_user
 
 import splent_io.splent_feature_media.routes  # noqa: F401  (the gated screens)
+import splent_framework.storage as splent_storage
 from splent_framework.nav.menu_registry import clear_menus, get_menu_items, menu
 from splent_io.splent_feature_media import init_feature, media_bp
 from splent_io.splent_feature_media.hooks import media_admin_link
@@ -34,8 +35,12 @@ class _Account(SimpleNamespace):
 
 
 @pytest.fixture
-def app(no_access_policies):
+def app(no_access_policies, monkeypatch):
     clear_menus()
+    # init_feature states media's storage moves in the framework's registry,
+    # for this bare app's folders. Kept to this test: left there, the moves
+    # of a later test's app came after these, twice as many as media has.
+    monkeypatch.setattr(splent_storage, "_moves", [])
     app = Flask(__name__)
     app.config.update(SECRET_KEY="test", TESTING=True)
     Babel(app)
