@@ -17,6 +17,7 @@ from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.file_access import (
     resolve_file_access,
     send_protected_file,
+    send_public_file,
 )
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
@@ -88,14 +89,13 @@ def legacy_upload(filename):
     """A public file at the address it always had, /static/uploads/<name>,
     which media items, and the pages that copied their address, hold. The
     file lives in media's public folder of the storage now; this rule is
-    more specific than the product's /static/<path> and answers first."""
-    from flask import send_from_directory
+    more specific than the product's /static/<path> and answers first.
 
+    An HTML or XML upload downloads and an SVG runs none of its scripts: this
+    is the product's own origin (send_public_file)."""
     from splent_io.splent_feature_media.services import public_dir
 
-    response = send_from_directory(public_dir(), filename, max_age=3600)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    return response
+    return send_public_file(public_dir(), filename)
 
 
 @media_bp.route("/media/file/<int:item_id>", methods=["GET"])

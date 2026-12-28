@@ -97,6 +97,29 @@ def test_a_public_file_answers_at_its_address_of_always(
     assert served.headers["Content-Type"] == "image/png"
 
 
+def test_an_upload_that_could_run_code_never_does(test_client, test_app, tmp_path):
+    """The address is the product's own origin: an HTML upload downloads, and
+    an SVG is drawn with none of its scripts."""
+    with test_app.app_context():
+        addresses = {}
+        for name in ("page.html", "drawing.svg"):
+            source = tmp_path / name
+            source.write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
+            addresses[name] = (
+                MediaService()
+                .import_from_file(str(source), source_key=f"seed://tests/{name}")
+                .url
+            )
+
+    page = test_client.get(addresses["page.html"])
+    drawing = test_client.get(addresses["drawing.svg"])
+
+    assert page.headers["Content-Disposition"].startswith("attachment")
+    assert page.mimetype == "application/octet-stream"
+    assert drawing.mimetype == "image/svg+xml"
+    assert "sandbox" in drawing.headers["Content-Security-Policy"]
+
+
 def test_the_files_of_the_shared_folders_move_into_medias_storage(test_app, tmp_path):
     """static/uploads was media's public folder and the loose files of the
     protected uploads its private ones; another feature's subfolder there
