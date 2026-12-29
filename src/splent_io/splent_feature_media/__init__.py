@@ -131,7 +131,3 @@ def _register_menu():
         order=60,
         match="media.admin",
     )
-
-
-def inject_context_vars(app):
-    return {}

@@ -1,5 +1,4 @@
-from datetime import datetime
-
+from splent_framework.dates import utcnow
 from splent_framework.db import db
 
 
@@ -21,7 +20,7 @@ class MediaItem(db.Model):
     title = db.Column(db.String(255), default="")
     mime_type = db.Column(db.String(128), default="")
     size = db.Column(db.Integer, default=0)
-    uploaded_at = db.Column(db.DateTime, default=datetime.utcnow)
+    uploaded_at = db.Column(db.DateTime, default=utcnow)
     # "public" files live in static/uploads and are served by the web server.
     # "restricted" files live outside static/ and are only served through
     # /media/file/<id> after the owning feature's access resolver allows it

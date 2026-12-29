@@ -2,8 +2,8 @@ import logging
 import mimetypes
 import os
 import shutil
-from datetime import datetime
 
+from splent_framework.dates import utcnow
 from splent_framework.storage import feature_storage
 from werkzeug.utils import secure_filename
 
@@ -204,7 +204,7 @@ class MediaService(BaseService):
             title=f"{item.title or item.filename} (cropped)",
             mime_type=mime,
             size=os.path.getsize(out_path),
-            uploaded_at=datetime.utcnow(),
+            uploaded_at=utcnow(),
             access=item.access,
             in_gallery=item.in_gallery,
             thumbnail=(self.make_thumbnail(candidate) if item.is_public else ""),
@@ -309,7 +309,7 @@ class MediaService(BaseService):
             title=title or base,
             mime_type=file_storage.mimetype or "",
             size=os.path.getsize(path),
-            uploaded_at=datetime.utcnow(),
+            uploaded_at=utcnow(),
             access=access,
             owner_feature=owner_feature or None,
             owner_ref=owner_ref or None,
@@ -394,7 +394,7 @@ class MediaService(BaseService):
             title=title or base,
             mime_type=content_type or "image/jpeg",
             size=len(body),
-            uploaded_at=datetime.utcnow(),
+            uploaded_at=utcnow(),
             in_gallery=bool(in_gallery),
         )
         if (content_type or "").startswith("image/"):
@@ -440,7 +440,7 @@ class MediaService(BaseService):
             title=title or base.replace("-", " ").replace("_", " ").strip(),
             mime_type=mimetypes.guess_type(candidate)[0] or "",
             size=os.path.getsize(dest),
-            uploaded_at=datetime.utcnow(),
+            uploaded_at=utcnow(),
             in_gallery=bool(in_gallery),
         )
         if (item.mime_type or "").startswith("image/"):
