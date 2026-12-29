@@ -14,11 +14,7 @@
     <a href="{{ url_for('media.admin_index') }}" class="btn btn-outline-secondary">← {{ _('Back to library') }}</a>
 </div>
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}
-        <div class="alert alert-{{ 'danger' if category in ('danger', 'error') else ('warning' if category == 'warning' else 'success') }} py-2">{{ message }}</div>
-    {% endfor %}
-{% endwith %}
+{{ flashes() }}
 
 <div class="row g-4">
     <!-- Preview / editor -->
