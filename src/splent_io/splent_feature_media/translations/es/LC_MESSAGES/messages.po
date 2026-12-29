@@ -270,3 +270,5 @@ msgstr "Todavía no hay archivos."
 msgid "See all photos"
 msgstr "Ver todas las fotos"
 
+msgid "File"
+msgstr "Archivo"

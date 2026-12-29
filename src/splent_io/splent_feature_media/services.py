@@ -228,18 +228,82 @@ class MediaService(BaseService):
         os.makedirs(d, exist_ok=True)
         return d
 
+    @staticmethod
+    def _items_showing(thumbnail: str) -> list:
+        """The items with that THUMBNAIL. Compared here too, since a database
+        may take photo.JPG and photo.jpg for the same text."""
+        found = MediaItem.query.filter(MediaItem.thumbnail == thumbnail).all()
+        return [item for item in found if item.thumbnail == thumbnail]
+
+    @staticmethod
+    def _thumbnail_name(filename: str) -> str:
+        """FILENAME itself, counted up while another item uses that name: a
+        thumbnail made before kept photo.jpeg under photo.jpg."""
+        base, ext = os.path.splitext(filename)
+        name, i = filename, 1
+        while any(
+            other.filename != filename for other in MediaService._items_showing(name)
+        ):
+            i += 1
+            name = f"{base}-{i}{ext}"
+        return name
+
+    def shared_thumbnails(self) -> list:
+        """The items whose thumbnail another item uses too, so at least one
+        of them shows a photo that is not its own."""
+        rows = db.session.query(MediaItem.id, MediaItem.thumbnail).filter(
+            MediaItem.thumbnail != ""
+        )
+        users: dict[str, list[int]] = {}
+        for item_id, thumbnail in rows:
+            users.setdefault(thumbnail, []).append(item_id)
+        shared = [i for ids in users.values() if len(ids) > 1 for i in ids]
+        return (
+            MediaItem.query.filter(MediaItem.id.in_(shared))
+            .order_by(MediaItem.id)
+            .all()
+        )
+
+    def repair_thumbnails(self) -> int:
+        """Give each item of shared_thumbnails() one of its own, and return
+        how many. An item whose original is gone falls back to it."""
+        items = self.shared_thumbnails()
+        for item in items:
+            item.thumbnail = ""
+        db.session.flush()
+        for item in items:
+            item.thumbnail = self.make_thumbnail(item.filename)
+            db.session.flush()
+        db.session.commit()
+        return len(items)
+
+    def _remove_thumbnail(self, item) -> None:
+        """Remove ITEM's thumbnail from the disk, unless another item shows it."""
+        if not item.thumbnail or any(
+            other.id != item.id for other in self._items_showing(item.thumbnail)
+        ):
+            return
+        try:
+            os.remove(os.path.join(public_dir(), "thumbs", item.thumbnail))
+        except OSError:
+            pass
+
     def make_thumbnail(self, filename: str) -> str:
         """Create a web-sized thumbnail for a PUBLIC image already in the
         public folder, returning its filename under thumbs/ (or ""
-        if it is not an image or cannot be read). Idempotent by name."""
+        if it is not an image or cannot be read). Idempotent by name.
+
+        A thumbnail is named after its whole file, extension and case
+        included. Two uploads whose names differed only in that, photo.JPG
+        and photo.jpg, used to share one and both showed the last photo.
+        """
         src = os.path.join(self._upload_dir(), filename)
         if not os.path.isfile(src):
             return ""
-        base, ext = os.path.splitext(filename)
-        ext = (ext or ".jpg").lower()
+        ext = (os.path.splitext(filename)[1] or ".jpg").lower()
         if ext not in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
             return ""
-        thumb_name = f"{base}.jpg" if ext in (".jpg", ".jpeg") else f"{base}{ext}"
+        thumb_name = self._thumbnail_name(filename)
         dest = os.path.join(self._thumbs_dir(), thumb_name)
         try:
             from PIL import Image
@@ -459,6 +523,7 @@ class MediaService(BaseService):
                 os.remove(path)
         except OSError:
             pass
+        self._remove_thumbnail(item)
         db.session.delete(item)
         db.session.commit()
         return True

@@ -9,8 +9,8 @@
 <form method="POST" action="{{ url_for('media.admin_upload') }}" enctype="multipart/form-data" class="mb-4">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="d-flex flex-wrap gap-2 align-items-center">
-        <input type="file" name="file" class="form-control" style="max-width:340px" required>
-        <input type="text" name="title" class="form-control" style="max-width:240px" placeholder="{{ _('Title (optional)') }}">
+        <input type="file" name="file" aria-label="{{ _('File') }}" class="form-control" style="max-width:340px" required>
+        <input type="text" name="title" aria-label="{{ _('Title (optional)') }}" class="form-control" style="max-width:240px" placeholder="{{ _('Title (optional)') }}">
         <div class="form-check">
             <input class="form-check-input" type="checkbox" name="in_gallery" id="upload-in-gallery" {{ 'checked' if upload_in_gallery else '' }}>
             <label class="form-check-label" for="upload-in-gallery">{{ _('Show in the public gallery') }}</label>

@@ -148,7 +148,7 @@ def test_a_document_or_a_lost_file_has_no_size(service):
 
 @pytest.mark.parametrize(
     "fmt,ext,thumb_ext",
-    [("JPEG", ".jpeg", ".jpg"), ("PNG", ".png", ".png"), ("WEBP", ".webp", ".webp")],
+    [("JPEG", ".jpeg", ".jpeg"), ("PNG", ".png", ".png"), ("WEBP", ".webp", ".webp")],
 )
 def test_a_public_image_gets_a_thumbnail_no_larger_than_the_grid(
     service, fmt, ext, thumb_ext
