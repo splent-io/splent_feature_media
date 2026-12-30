@@ -1,3 +1,6 @@
+# The model of what a product chooses about the feature
+include feature.uvl
+
 # Frontend assets: the whole tree, not only the compiled bundles.
 #
 # A feature that registers a plain stylesheet with register_asset("css", …)

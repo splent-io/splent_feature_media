@@ -1,0 +1,6 @@
+// What a product chooses about the media library. Every node stands for a
+// value of [tool.splent.config], the ones with uvl = true in config_schema.
+features
+	media {org 'splent-io', package 'splent_feature_media'}
+		mandatory
+			Integer media_max_upload_mb {param 'MEDIA_MAX_UPLOAD_SIZE'}
