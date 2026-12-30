@@ -12,7 +12,7 @@ license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
     "Pillow>=10",
-    "splent_framework>=1.47.0",
+    "splent_framework>=1.48.0",
 ]
 
 [tool.setuptools]
@@ -104,6 +104,6 @@ MEDIA_GALLERY_VIEW = { type = "enum", choices = ["grid", "mosaic"], bind = "runt
 MEDIA_GALLERY_PAGE_SIZE = { type = "int", min = 1, bind = "runtime", label = "Photos per scroll page" }
 MEDIA_SLIDESHOW_SECONDS = { type = "int", min = 1, bind = "runtime", label = "Slideshow interval (seconds)" }
 MEDIA_UPLOAD_IN_GALLERY = { type = "bool", bind = "runtime", label = "New uploads go to the gallery" }
-MEDIA_MAX_UPLOAD_SIZE = { type = "size", bind = "deploy", help = "Largest file the library accepts, as 100M, 1G or a number of bytes. 0 means no limit." }
+MEDIA_MAX_UPLOAD_SIZE = { type = "size", front = "request_size", bind = "deploy", help = "Largest file the library accepts, as 100M, 1G or a number of bytes. 0 means no limit." }
 PROTECTED_UPLOADS_DIR = { type = "str", bind = "deploy", help = "Where files that are not public live. Empty means the framework's default." }
 PROTECTED_FILES_ACCEL_PREFIX = { type = "str", pattern = "/.+", bind = "deploy", help = "Internal nginx prefix for X-Accel-Redirect. Empty streams the file through Python." }
