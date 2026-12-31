@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from splent_io.splent_feature_media.models import MediaItem
+from splent_framework.db import db
 from splent_framework.repositories.BaseRepository import BaseRepository
 
 
@@ -57,3 +58,23 @@ class MediaRepository(BaseRepository):
 
     def list_all_recent(self) -> list[MediaItem]:
         return MediaItem.query.order_by(MediaItem.uploaded_at.desc()).all()
+
+    def from_source(self, source_url: str) -> MediaItem | None:
+        return MediaItem.query.filter_by(source_url=source_url).first()
+
+    def with_thumbnail(self, thumbnail: str) -> list[MediaItem]:
+        """The items with that THUMBNAIL. Compared here too, since a database
+        may take photo.JPG and photo.jpg for the same text."""
+        found = MediaItem.query.filter(MediaItem.thumbnail == thumbnail).all()
+        return [item for item in found if item.thumbnail == thumbnail]
+
+    def thumbnails(self):
+        """``(item id, thumbnail)`` of each item that has one."""
+        return db.session.query(MediaItem.id, MediaItem.thumbnail).filter(
+            MediaItem.thumbnail != ""
+        )
+
+    def some(self, ids) -> list[MediaItem]:
+        return (
+            MediaItem.query.filter(MediaItem.id.in_(ids)).order_by(MediaItem.id).all()
+        )
